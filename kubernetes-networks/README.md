@@ -77,10 +77,12 @@ spec:
         homework: "true"
 ```
 Запущу выполнение манифеста и проверю результат командой ```kubectl describe deployments.apps -n homework kubernetes-networks```:
+
 ![screen_1](screen_1.png)
+
 Readiness проба изменилась.
 
-2. Создам манифест service.yaml, который описывающий сервис типа ClusterIP, который будет направлять трафик на поды, управляемые deployment:
+2. Создам манифест service.yaml, который описывает сервис типа ClusterIP, направляющий трафик на поды, управляемые deployment:
 
 
 ```
@@ -98,13 +100,17 @@ spec:
   type: ClusterIP
 ```
 Применю манифест и посмотрю его описание командой ```kubectl describe service -n homework service-nginx```:
+
 ![screen_2](screen_2.png)
 
 Проверю работу сервиса с типом ClusterIP. Для этого из другого пода обращусь на IP адрес сервиса 10.110.69.145 и порт 80:
+
 ![screen_3](screen_3.png)
+
 Ответ на запрос вернулся с пода, который отдает html страницу по порту 8000.
 
 3. Установлю в minikube контроллер Traefik через helm по руководству с сайта Traefik:
+
 ![screen_4](screen_4.png)
 
 Также установлю Gateway API:
@@ -112,6 +118,7 @@ spec:
 ![screen_5](screen_5.png)
 
 4. Создаю манифест gateway.yaml в котором опишу объект Gateway с одним listener с протоколом HTTP и явным разрешением доступа ко всем namesapces:
+
 
 ```
 apiVersion: gateway.networking.k8s.io/v1
@@ -137,6 +144,7 @@ spec:
 PROGRAMMED: True означает, что контроллер Traefik применил конфигурацию ресурса Gateway и шлюз готов принимать трафик.
 
 5. Создаю манифест httpRoute.yaml в котором опишу объект HTTPRoute направляющий все http запросы к хосту homework.otus на ранее созданный сервис.
+
 
 ```
 apiVersion: gateway.networking.k8s.io/v1
@@ -174,6 +182,7 @@ spec:
 
 6. Доработаю манифест httpRoute.yaml, добавив в него rewrite-правило так, чтобы обращение по адресу http://homework.otus/homepage форвардилось на http://homework.otus/index.html:
 
+
 ```
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -208,7 +217,9 @@ spec:
           replacePrefixMatch: /index.html
           type: ReplacePrefixMatch
 ```
+
 Применю манифест и проверю, что будет отдаваться по трём эндпоинтам:
+
 ![screen_10](screen_10.png)
 
 Отдается страница из пода по всем трём конечным точкам.
