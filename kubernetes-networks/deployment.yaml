@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kubernetes-controllers
+  name: kubernetes-networks
   namespace: homework
   labels:
     app: my-app
@@ -33,11 +33,9 @@ spec:
         ports:
         - containerPort: 8000
         readinessProbe:
-          exec:
-            command:
-            - test
-            - -e 
-            - /homework/index.html
+          httpGet:
+            path: /index.html
+            port: 8000
           initialDelaySeconds: 6
           periodSeconds: 4
         command: ["/bin/sh", "-c"]
