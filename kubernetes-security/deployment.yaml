@@ -20,6 +20,7 @@ spec:
       labels:
         app: nginx
     spec:
+      serviceAccountName: monitoring
       volumes:
         - name: homework-storage
           persistentVolumeClaim:
@@ -76,7 +77,18 @@ spec:
               </body>
             </html>
             EOF
-            echo "HTML page successfully generated."      
+            echo "HTML page successfully generated."
+        volumeMounts:
+        - name: homework-storage
+          mountPath: "/init"
+      - name: init-curl
+        image: curlimages/curl:8.24.0
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            curl --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt \
+            -H "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" \
+            https://kubernetes.default.svc/metrics > /init/metrics.html
         volumeMounts:
         - name: homework-storage
           mountPath: "/init"
