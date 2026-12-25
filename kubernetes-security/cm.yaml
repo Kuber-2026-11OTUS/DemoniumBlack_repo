@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-nginx
+  namespace: homework
+data:
+  database_credentials: |
+    login: postgres
+    password: secret
